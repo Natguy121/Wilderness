@@ -8556,7 +8556,7 @@ const Camp = {
   start() {
     if (G.state !== 'world') return;
     if (!G.d.bag.campkit) { UI.toast('You need a Camping Kit (sold in shops).', '⛺'); return; }
-    if (World.town || World.inCave || Player.mode !== 'walk' || Player.ride) { UI.toast('Find a quiet spot in the wild, on dry land, to set up camp.', '⛺'); return; }
+    if (World.townAt(Player.pos.x, Player.pos.z) || World.inCave || Player.mode !== 'walk' || Player.ride) { UI.toast('Find a quiet spot in the wild, on dry land, to set up camp.', '⛺'); return; }
     // look for a dry, fairly flat and unobstructed spot for the fire, starting straight ahead and fanning out around the Ranger
     let f = null, c = null;
     for (const da of [0, .6, -.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI]) {
@@ -8564,7 +8564,7 @@ const Camp = {
       if (cc.y >= 0 && slopeAt(cc.x, cc.z) <= .5 && spotClear(cc.x, cc.z, 1)) { f = ff; c = cc; break; }
     }
     if (!c) { UI.toast('The ground here is too wet, steep or crowded for a camp.', '⛺'); return; }
-    this.center.copy(c); this.active = true; G.state = 'camp'; Player.frozen = true;
+    this.center.copy(c); this.active = true; G.state = 'camp'; Player.frozen = true; Grass.arena.set(c.x, c.z, 7, 1); // trampled grass around the campsite
     const g = this.grp = new THREE.Group(); g.position.copy(c);
     const wood = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: .9 }), stone = new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: .95 });
     for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, 1, 6), wood); l.rotation.set(Math.PI / 2 - .5, k * Math.PI / 2, 0); l.position.set(Math.sin(k * Math.PI / 2) * .18, .22, Math.cos(k * Math.PI / 2) * .18); l.castShadow = true; g.add(l); }
@@ -8585,7 +8585,7 @@ const Camp = {
       this.mons.push({ m, model, act: null, actT: 0 });
     });
     Player.yaw = Math.atan2(c.x - Player.pos.x, c.z - Player.pos.z); Player.setPose('sit');
-    this.camA = Math.atan2(Player.pos.x - c.x, Player.pos.z - c.z) + .5;
+    this.camA = Math.atan2(Player.pos.x - c.x, Player.pos.z - c.z) + .5; this.camT = 0; this.camD = 0; this.camGoal = 8.5;
     Music.play(...musicFor('camp')); UI.showHud(false); SND.play('fire'); this.menu();
   },
   menu() {
@@ -8626,7 +8626,7 @@ const Camp = {
   },
   end() {
     if (!this.active) return; this.active = false;
-    if (this.grp) { R.scene.remove(this.grp); this.grp = null; }
+    if (this.grp) { R.scene.remove(this.grp); this.grp = null; } Grass.arena.w = 0;
     for (const p of this.mons) { R.scene.remove(p.model); disposeModel(p.model); } this.mons = [];
     G.state = 'world'; Player.frozen = false; Player.pose = null; UI.showHud(true); Music.key = ''; Game.save(true);
   },
@@ -8637,8 +8637,16 @@ const Camp = {
     if (Player.pose !== 'sit' && !this.busy && !Player.pose) Player.setPose('sit');
   },
   cam(dt) {
-    this.camA += dt * .05; const c = this.center, cam = R.camera;
-    cam.position.set(c.x + Math.sin(this.camA) * 8.5, c.y + 3.4, c.z + Math.cos(this.camA) * 8.5);
+    this.camA += dt * .05; const c = this.center, cam = R.camera, sx = Math.sin(this.camA), sz = Math.cos(this.camA);
+    // the slow orbit pulls in when a tree or rock stands between the camera and the fire (checked a few times a second)
+    if ((this.camT -= dt) <= 0) {
+      this.camT = .25; let d = 8.5;
+      // only trunks collide, so the camera keeps a canopy-sized berth from them
+      for (; d > 3.5; d -= .75) { let ok = spotClear(c.x + sx * d, c.z + sz * d, 2.6, true); for (let k = 1; ok && k < 6; k++) ok = spotClear(c.x + sx * d * k / 6, c.z + sz * d * k / 6, k > 3 ? 1.6 : .9, true); if (ok) break; }
+      this.camGoal = d;
+    }
+    this.camD = this.camD ? lerp(this.camD, this.camGoal, Math.min(1, dt * 3)) : this.camGoal;
+    cam.position.set(c.x + sx * this.camD, c.y + 1.6 + this.camD * .2, c.z + sz * this.camD);
     const g = World.ground(cam.position.x, cam.position.z); if (cam.position.y < g + 1) cam.position.y = g + 1;
     cam.lookAt(c.x, c.y + .9, c.z);
   }
