@@ -223,7 +223,7 @@ select{background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--txt);
 #worldmap{width:100%;height:100%;border-radius:12px;background:#0a2a3a;cursor:crosshair;touch-action:none}
 
 /* ===================== BATTLE UI ===================== */
-#battle-ui{position:absolute;inset:0;z-index:20;pointer-events:none}
+#battle-ui{position:absolute;inset:0;z-index:29;pointer-events:none}
 #battle-ui>*{pointer-events:auto}
 .bbox{position:absolute;width:min(300px,44vw);padding:.55em .8em;font-size:.88em}
 .bbox .nm{display:flex;justify-content:space-between;align-items:center;font-weight:800;gap:6px}
@@ -249,7 +249,7 @@ select{background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--txt);
 #bweather{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);font-size:.8em}
 
 /* ===================== THROW / CATCH UI ===================== */
-#throw-ui{position:absolute;inset:0;z-index:25;pointer-events:auto;cursor:crosshair}
+#throw-ui{position:absolute;inset:0;z-index:30;pointer-events:auto;cursor:crosshair}
 #reticle{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 8px #000;pointer-events:none}
 #reticle::before,#reticle::after{content:"";position:absolute;background:#fff;left:50%;top:50%}
 #reticle::before{width:2px;height:14px;margin:-7px 0 0 -1px}#reticle::after{width:14px;height:2px;margin:-1px 0 0 -7px}
@@ -347,7 +347,36 @@ select{background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--txt);
   #bmenu,#bmoves{width:100%}
   #ally-boxes{bottom:auto;top:max(12px,env(safe-area-inset-top))}
   .bbox{width:min(240px,46vw);font-size:.78em}
-  #luck-meter{width:140px;bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 84px)}
+  #luck-meter{width:140px;bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 124px)}
+}
+/* phones: menu tabs become one swipeable row so the content keeps most of the window */
+@media (max-width:700px),(max-height:500px){
+  .win{height:min(680px,96vh)}
+  #menu .win-head{flex-wrap:nowrap;padding:8px}
+  #menu .win-head .tabs{flex-wrap:nowrap;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}
+  #menu .win-head .tabs::-webkit-scrollbar{display:none}
+  #menu .win-head .tab{white-space:nowrap;flex:none}
+  #menu .win-head .grow{display:none}
+}
+/* short screens (phones in landscape): keep the corners free for the thumbs */
+@media (max-height:500px){
+  #compass{display:none}
+  #minimap-wrap{width:96px;height:96px}
+  #mm-biome{top:calc(max(12px,env(safe-area-inset-top)) + 100px);width:96px;font-size:.7em}
+  #hud-menu-btn{right:calc(max(12px,env(safe-area-inset-right)) + 104px);width:40px;height:40px}
+  #quest-tracker{top:calc(max(12px,env(safe-area-inset-top)) + 122px);width:190px;font-size:.66em;padding:.45em .6em}
+  #party-bar{top:max(12px,env(safe-area-inset-top));left:calc(max(12px,env(safe-area-inset-left)) + 160px);transform:none;flex-direction:row}
+  .pb-slot{width:44px}.pb-slot img{width:28px;height:28px}
+  #luck-meter{width:150px;bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 122px)}
+  #joy{width:116px;height:116px;bottom:max(14px,env(safe-area-inset-bottom))}
+  #touch-btns{bottom:max(12px,env(safe-area-inset-bottom));right:calc(max(14px,env(safe-area-inset-right)) + 62px);grid-template-columns:repeat(2,50px);gap:8px}
+  .tbtn{width:50px;height:50px;font-size:.7em}
+  #bmsg{min-height:auto;padding:.6em .8em;font-size:.95em;flex-direction:row}
+  #bmenu{grid-template-columns:repeat(3,1fr);width:min(420px,58vw);gap:6px}
+  #bmenu .btn{padding:.45em .3em;font-size:.9em}
+  #bmoves{gap:6px}
+  #ally-boxes{bottom:auto;top:max(12px,env(safe-area-inset-top))}
+  .bbox{width:min(230px,36vw);font-size:.74em}
 }
 </style>
 <script type="importmap">
@@ -977,8 +1006,8 @@ const RECIPES = [
    cv caves, rl rivers & lakes. */
 const SPECIES_SRC = [
 // ---------------- Starters ----------------
-["foxkit","Fox Kit","Vulpes vulpes","Predator","tf,gl","a","40/50/38/60/42","U",45,"canine|0.45|c25b22,f2e6d4,2a1a10|cs|ear:pt,tail:bushy,leg:.8,head:1.25","Keen Eyes","scratch,quickstrike,startle,ambush","redfox:16","Fox kits are born with grey-brown fur and blue eyes; their red coat grows in after about a month."],
-["redfox","Red Fox","Vulpes vulpes","Predator/Swift","tf,gl,bf","c","58/72/55/90/62","U",90,"canine|0.9|d0601e,f4ece0,1e1410|cs|ear:pt,tail:bushy","Keen Eyes","clawslash,quickstrike,pounce,zigzag","silverfox:36","Red foxes can hear a mouse squeak from 40 metres away and pounce on prey hidden under snow."],
+["foxkit","Fox Kit","Vulpes vulpes","Predator","tf,gl","a","40/50/38/60/42","U",45,"canine|0.45|c25b22,f2e6d4,2a1a10|cs|ear:pt,tail:bushy,leg:.8,head:1.25,socks","Keen Eyes","scratch,quickstrike,startle,ambush","redfox:16","Fox kits are born with grey-brown fur and blue eyes; their red coat grows in after about a month."],
+["redfox","Red Fox","Vulpes vulpes","Predator/Swift","tf,gl,bf","c","58/72/55/90/62","U",90,"canine|0.9|d0601e,f4ece0,1e1410|cs|ear:pt,tail:bushy,socks","Keen Eyes","clawslash,quickstrike,pounce,zigzag","silverfox:36","Red foxes can hear a mouse squeak from 40 metres away and pounce on prey hidden under snow."],
 ["silverfox","Silver Fox","Vulpes vulpes (melanistic)","Predator/Nocturnal","tf,bf","n","80/108/74/120/98","R",45,"canine|1.0|2b2b32,8a8a94,f2f2f2|frost|ear:pt,tail:bushy","Night Vision","pounce,darkambush,afterimage,jugular","","The silver fox is a dark colour form of the red fox, once prized so highly that one pelt could buy a farm."],
 ["otterpup","Otter Pup","Lontra canadensis","Aquatic","rl","a","45/45/42/50/48","U",45,"mustelid|0.5|6b4a2e,a8896a,3a2616|cs|head:1.2,tail:long","Rain Lover","tackle,waterjet,bubbles,scurry","riverotter:16","Otter pups can't swim at birth; their mothers teach them, sometimes by dragging them into the water."],
 ["riverotter","River Otter","Lontra canadensis","Aquatic/Swift","rl,sw","a","62/68/60/85/70","U",90,"mustelid|1.1|5a3d24,b09572,2e1d10|cs|tail:long","Rain Lover","splashslam,waterjet,quickstrike,bubbles","giantotter:36","River otters close their ears and nostrils underwater and can stay down for up to eight minutes."],
@@ -1832,7 +1861,8 @@ const Music = {
     if (!SND.ok || !this.cur) return;
     const c = SND.ctx, d = this.cur, sixteenth = 60 / d.bpm / 4;
     if (this.nextT < c.currentTime - .5) this.nextT = c.currentTime + .05;
-    while (this.nextT < c.currentTime + .2) { this.sched(this.step, this.nextT, sixteenth); this.nextT += sixteenth; this.step++; }
+    // a one-shot theme (the victory jingle) can stop itself inside sched, so re-check cur every step
+    while (this.cur && this.nextT < c.currentTime + .2) { this.sched(this.step, this.nextT, sixteenth); this.nextT += sixteenth; this.step++; }
   },
   sched(step, t, sx) {
     const d = this.cur, sc = SCALES[d.mode] || SCALES.major, s16 = step % 16, bar = Math.floor(step / 16), pbar = bar % 8;
@@ -3215,7 +3245,8 @@ const Grass = {
         w += dd / max(dl, 0.001) * push * 0.75;
         transformed.xz += w * s; transformed.y -= length(w) * s * 0.35;
         transformed *= 1.0 - smoothstep(uR * 0.72, uR, dl);
-        transformed.y *= mix(1.0, mix(0.22, 1.0, smoothstep(uArena.z * 0.75, uArena.z, length(ip.xz - uArena.xy))), uArena.w);`);
+        transformed.y *= mix(1.0, mix(0.22, 1.0, smoothstep(uArena.z * 0.75, uArena.z, length(ip.xz - uArena.xy))), uArena.w);
+        transformed.y *= mix(0.12, 1.0, smoothstep(1.2, 4.0, length(ip.xz - cameraPosition.xz))); // never let blades fill the lens`);
       // blades are double-sided: keep the normal pointing up on both faces so the back of a blade isn't lit as if facing the ground
       sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize(vNormal);');
     };
@@ -3953,7 +3984,7 @@ const PAT_IDS = ['none', 'cs', 'frost', 'throat', 'dots', 'mottled', 'saddle', '
 const REG = { BODY: 0, HEAD: 1, LEG: 2, TAIL: 3, EAR: 4, NECK: 5, WING: 6, FIN: 7, SHELL: 8 };
 /* GLSL: markings computed from the rest-pose position of every vertex (no UV seams across parts). */
 const ANIMAL_GLSL = `
-uniform vec3 uC1, uC2, uC3, uEye, uGlowCol; uniform float uHit, uPat, uSeed, uMid, uRad, uFuzz, uSleep, uGlow, uGolden, uTailRing, uRough0, uTime;
+uniform vec3 uC1, uC2, uC3, uEye, uGlowCol; uniform float uHit, uPat, uSeed, uMid, uRad, uFuzz, uSleep, uGlow, uGolden, uTailRing, uSocks, uRough0, uTime;
 varying vec3 vAP; varying float vAR; varying vec3 vACol; varying float vAM; varying vec3 vVN;
 float h31(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vn3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -4022,6 +4053,7 @@ vec3 animalColor(){
   else if (P < 44.5) { c = mix(c, uC3, body * smoothstep(0.1, 0.25, p.z)); c = mix(c, uC2, head + neck * step(uEye.y - 0.06, p.y)); c = mix(c, vec3(0.95), neck * (1.0 - smoothstep(0.008, 0.02, abs(p.y - uEye.y + 0.07)))); }
   else { c = mix(c, uC2, belly * 0.6); c = mix(c, uC3, body * step(p.z, -0.02) * step(0.3, sin(p.z * 60.0)) * smoothstep(-0.3, 0.3, yb)); }
   if (uTailRing > 0.5) c = mix(c, uC3, tail * step(0.0, sin(p.z * 55.0)));
+  if (uSocks > 0.5) c = mix(c, uC3 * 1.3, leg * smoothstep(uMid * 1.05, uMid * 0.55, p.y) * 0.92); // dark 'stockings', as on red foxes
   return c;
 }`;
 function makeAnimalMaterial(opts) {
@@ -4029,7 +4061,7 @@ function makeAnimalMaterial(opts) {
   const U = m.userData.U = {
     uC1: { value: new THREE.Color(opts.c1) }, uC2: { value: new THREE.Color(opts.c2) }, uC3: { value: new THREE.Color(opts.c3) }, uEye: { value: new THREE.Vector3() }, uGlowCol: { value: new THREE.Color(opts.glow || 0) },
     uPat: { value: Math.max(0, PAT_IDS.indexOf(opts.pat)) }, uSeed: { value: opts.seed || 0 }, uMid: { value: .5 }, uRad: { value: .2 }, uFuzz: { value: opts.fur ? .55 : .12 }, uSleep: { value: 0 },
-    uGlow: { value: opts.glow ? 2.2 : 0 }, uGolden: { value: opts.golden ? 1 : 0 }, uTailRing: { value: opts.tailRing ? 1 : 0 }, uHit: { value: 0 }, uRough0: { value: opts.rough ?? .82 }, uTime: TimeU
+    uGlow: { value: opts.glow ? 2.2 : 0 }, uGolden: { value: opts.golden ? 1 : 0 }, uTailRing: { value: opts.tailRing ? 1 : 0 }, uSocks: { value: opts.socks ? 1 : 0 }, uHit: { value: 0 }, uRough0: { value: opts.rough ?? .82 }, uTime: TimeU
   };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -4591,7 +4623,7 @@ function buildAnimal(spId, opt = {}) {
   if (opt.variant && VARIANT_COLS[opt.variant]) cols = VARIANT_COLS[opt.variant](cols, opt.seed || 1);
   const furry = ['canine', 'feline', 'mustelid', 'bear', 'rodent', 'rabbit', 'primate', 'sloth', 'kangaroo', 'deer', 'antelope', 'bovine', 'camel', 'horse', 'pig', 'bat', 'owl', 'fowl', 'songbird', 'raptor', 'parrot', 'duck', 'penguin'].includes(a) || o.fluffy || o.shaggy;
   const wet = ['fish', 'shark', 'dolphin', 'ray', 'eel', 'seal', 'frog', 'salamander', 'tadpole', 'octopus', 'squid', 'jelly'].includes(a);
-  const mat = makeAnimalMaterial({ c1: cols[0], c2: cols[1], c3: cols[2], pat: M.pat, fur: furry, rough: M.pat === 'shine' ? .25 : wet ? .35 : .8, golden: opt.variant === 'golden', glow: typeof o.glow === 'string' ? parseInt(o.glow, 16) : o.glow ? 0xffffff : 0, tailRing: o.tail === 'ringed', seed: (opt.seed || 0) % 97, transparent: rig.extra.transparent, opacity: rig.extra.transparent ? .72 : 1, side: rig.plan === 'jelly' ? THREE.DoubleSide : THREE.FrontSide });
+  const mat = makeAnimalMaterial({ c1: cols[0], c2: cols[1], c3: cols[2], pat: M.pat, fur: furry, rough: M.pat === 'shine' ? .25 : wet ? .35 : .8, golden: opt.variant === 'golden', glow: typeof o.glow === 'string' ? parseInt(o.glow, 16) : o.glow ? 0xffffff : 0, tailRing: o.tail === 'ringed', socks: !!o.socks, seed: (opt.seed || 0) % 97, transparent: rig.extra.transparent, opacity: rig.extra.transparent ? .72 : 1, side: rig.plan === 'jelly' ? THREE.DoubleSide : THREE.FrontSide });
   const U = mat.userData.U; U.uMid.value = rig.extra.mid; U.uRad.value = rig.extra.rad; if (rig.extra.eye) U.uEye.value.set(...rig.extra.eye);
   const { mesh, bones } = rig.instance(mat);
   const S = visualScale(M.size) * (opt.scaleMul || 1);
@@ -4955,9 +4987,19 @@ const FLY_ARCH = new Set(['songbird', 'raptor', 'parrot', 'hummer', 'owl', 'bat'
 const isWaterOnly = sp => WATER_ARCH.has(sp.model.arch) && !['crab'].includes(sp.model.arch);
 const canSwim = sp => WATER_ARCH.has(sp.model.arch) || AMPHI_ARCH.has(sp.model.arch) || sp.types.includes('Aquatic');
 const canFly = sp => FLY_ARCH.has(sp.model.arch) && !['penguin'].includes(sp.model.arch) && sp.id !== 'dodo' && sp.id !== 'chick' && sp.id !== 'hen' && !sp.id.includes('chick') && sp.id !== 'owlet' && sp.id !== 'duckling' && sp.id !== 'cygnet';
+/** Is this spot free of buildings, posts, trunks and big rocks (and, unless allowed, water)? */
+const _spotV = new THREE.Vector3();
+function spotClear(x, z, r, allowWater) {
+  if (World.inCave) return true;
+  _spotV.set(x, World.ground(x, z), z); Colliders.resolve(_spotV, r);
+  return Math.hypot(_spotV.x - x, _spotV.z - z) < 1e-3 && (allowWater || World.waterDepth(x, z) < .3);
+}
 function modelSize(g) {
   if (g.userData.size) return g.userData.size;
+  // measure at the root's natural scale: the result is cached, and a model may be mid scale-in (send-out, catch) right now
+  const sc = g.scale.clone(); g.scale.set(1, 1, 1); g.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3());
+  g.scale.copy(sc); g.updateMatrixWorld(true);
   g.userData.size = { h: s.y, r: Math.max(s.x, s.z) * .5, top: b.max.y - g.position.y }; return g.userData.size;
 }
 /** Wild level from the distance to Haven Town (+ small random spread). */
@@ -4984,6 +5026,7 @@ function pickSpecies(biome, lvl, water, opts = {}) {
     if (opts.fly && !canFly(sp)) continue;
     let w = RARITY[sp.rarity].w * World.activity(sp.time);
     if (!w) continue;
+    if (opts.fish && !wo) w *= .08; // a fishing line mostly hooks real swimmers; the odd otter or gull still grabs the bait
     if (sp.rarity === 'R') w *= 1 + lure * 1.5; if (sp.rarity === 'E') w *= 1 + lure * 3;
     w *= [1, .45, .2, .12][Math.min(3, sp.stage)];
     // would this animal already have evolved at this level? then prefer its evolved form
@@ -5807,7 +5850,7 @@ const Battle = {
     $('#hud').classList.add('hidden'); Plates.hideAll();
     BUI.show();
     this.layout(o.ent);
-    if (Player.mode !== 'sub') Grass.arena.set(this.center.x, this.center.z, this.D + 4.5, 1);
+    if (Player.mode !== 'sub') Grass.arena.set(this.center.x, this.center.z, this.D * 1.6 + 8, 1);
     // ----- intro -----
     $('#letterbox').classList.add('on');
     if (o.kind === 'wild') {
@@ -5836,9 +5879,17 @@ const Battle = {
     let dir = ent ? Math.atan2(ent.pos.x - p.x, ent.pos.z - p.z) : Player.yaw;
     if (this.opts.trainer) dir = Math.atan2(this.opts.trainer.pos.x - p.x, this.opts.trainer.pos.z - p.z);
     if (this.opts.arena) dir = this.opts.arena.dir;
-    this.fwd.set(Math.sin(dir), 0, Math.cos(dir)); this.right.set(this.fwd.z, 0, -this.fwd.x);
     const sz = Math.max(...this.sides[1].map(b => visualScale(b.sp.model.size)), ...this.act[0].map(b => visualScale(b.sp.model.size)));
-    this.D = clamp(2.6 + sz * .9, 3, 10);
+    this.D = clamp(1.2 + sz * 1.05, 1.9, 10); // half the gap between the two sides: small animals fight up close
+    // swing the arena round if a building, tree or rock is in the way of the fighters or the camera
+    if (!this.opts.arena && Player.mode !== 'sub' && !World.inCave) {
+      const D = this.D, base = dir, camBack = Math.max(sz * 4, 2 * D + 1 + sz) + D;
+      for (const da of [0, .45, -.45, .9, -.9, 1.5, -1.5, 2.3, -2.3, Math.PI]) {
+        const d2 = base + da, fx = Math.sin(d2), fz = Math.cos(d2), cx = p.x + fx * (D + 1.6), cz = p.z + fz * (D + 1.6);
+        if ([[0, 1], [D, .5 + sz * .4], [-D, .6], [-D - 2.6, .5], [-camBack, .4]].every(([o, r]) => spotClear(cx + fx * o, cz + fz * o, r, true))) { dir = d2; break; }
+      }
+    }
+    this.fwd.set(Math.sin(dir), 0, Math.cos(dir)); this.right.set(this.fwd.z, 0, -this.fwd.x);
     this.center.copy(this.opts.arena ? this.opts.arena.pos : p).addScaledVector(this.fwd, this.opts.arena ? 0 : this.D + 1.6);
     Player.yaw = dir; if (Player.mode !== 'sub') Player.place(...this.slotPos(0, -1, 2.6).toArray().filter((v, i) => i !== 1));
     if (Player.mode !== 'sub') Player.pos.y = this.groundAt(Player.pos.x, Player.pos.z, null); Player.model.position.copy(Player.pos); Player.model.rotation.y = dir;
@@ -6417,14 +6468,20 @@ const Battle = {
     let pos, look;
     if (this.camMode === 'shot' && this.camA) { pos = this.camA; look = this.camB; this.camT += dt; if (this.camT > 2.2) this.camMode = 'idle'; }
     else {
-      const a = Math.sin(G.time * .12) * .35, back = D + 6.5 + D * .3, side = 3.5 + D * .25;
-      pos = _v2.copy(C).addScaledVector(f, -back * Math.cos(a)).addScaledVector(r, side + Math.sin(a) * back * .6).add(_v1.set(0, 2.6 + D * .25, 0));
-      look = _v3.copy(C).addScaledVector(f, D * .25).add(_v1.set(0, .7, 0));
+      // frame from the real model heights: the foe fills a good slice of the screen, your animal sits in the foreground
+      const hOf = side => Math.max(.35, ...this.act[side].filter(b => b.model && b.alive).map(b => modelSize(b.model).h));
+      const hF = hOf(1), hA = hOf(0), wide = this.double ? 1.35 : 1;
+      const dist = Math.max(hF * 5, 2 * D + 1 + hA * 1.2) * wide, a = Math.sin(G.time * .12) * .22;
+      pos = _v2.copy(C).addScaledVector(f, D - dist * Math.cos(a)).addScaledVector(r, dist * (.3 + Math.sin(a) * .3)).add(_v1.set(0, .5 + Math.max(hA, hF) * .9 + dist * .12, 0));
+      look = _v3.copy(C).addScaledVector(f, D * .55).add(_v1.set(0, hF * .45, 0));
     }
-    if (!World.underwater && Player.mode !== 'sub' && !World.inCave) { const g = World.ground(pos.x, pos.z); if (pos.y < g + .5) pos.y = g + .5; }
+    if (!World.underwater && Player.mode !== 'sub' && !World.inCave) { const g = World.ground(pos.x, pos.z); if (pos.y < g + .5) pos.y = g + .5; if (g < 0 && pos.y < .7) pos.y = .7; /* stay above the water surface */ }
     if (World.inCave && Caves.cur) { Caves.constrain(pos, .3); pos.y = Math.min(pos.y, Caves.cur.B.y + 8); }
     cam.position.lerp(pos, Math.min(1, dt * (this.camMode === 'shot' ? 3.5 : 1.5)));
     this._look = this._look || look.clone(); this._look.lerp(look, Math.min(1, dt * 4)); cam.lookAt(this._look);
+    // the message panel covers the bottom of the screen: pitch down so the action is centred in the visible part
+    if ((this._uiT = (this._uiT || 0) - dt) <= 0) { this._uiT = .5; const h = $('#bmsg').offsetHeight || 0; this._uiFrac = clamp(h / Math.max(1, innerHeight), 0, .45); }
+    cam.rotateX(-Math.atan(this._uiFrac * Math.tan(cam.fov * Math.PI / 360)));
     if (CamCtl.shake > 0) { CamCtl.shake = Math.max(0, CamCtl.shake - dt * 2); const k = G.settings.reducedMotion ? .15 : 1; cam.position.x += (Math.random() - .5) * CamCtl.shake * .6 * k; cam.position.y += (Math.random() - .5) * CamCtl.shake * .6 * k; }
   },
   update(dt) {
@@ -6677,23 +6734,48 @@ const BUI = {
 
 /* ---------- Evolution cutscene (cancelable) ---------- */
 const Evolution = {
+  /** Find open ground near the Ranger for the animal, and a camera spot with a clear view of it. */
+  stage(h) {
+    const p = Player.pos;
+    const clear = (x, z, r) => spotClear(x, z, r);
+    const sight = (ax, az, bx, bz) => { for (let i = 1; i < 8; i++) { const k = i / 8; if (!clear(lerp(ax, bx, k), lerp(az, bz, k), .25)) return false; } return true; };
+    const ground = (x, z) => { if (World.inCave && Caves.cur) return Caves.ground(); const g = World.ground(x, z); return g < -.5 ? p.y : g; };
+    const dist = 2.4 + h * 2.2;
+    for (const da of [0, .7, -.7, 1.4, -1.4, Math.PI]) {
+      const dir = Player.yaw + da, ax = p.x + Math.sin(dir) * 2.6, az = p.z + Math.cos(dir) * 2.6;
+      if (!clear(ax, az, .6 + h * .3)) continue;
+      for (const ca of [Math.PI, Math.PI + .6, Math.PI - .6, .6, -.6, Math.PI / 2, -Math.PI / 2]) {
+        const cdir = dir + ca, cx = ax + Math.sin(cdir) * dist, cz = az + Math.cos(cdir) * dist;
+        if (!clear(cx, cz, .4) || !sight(ax, az, cx, cz)) continue;
+        const pos = new THREE.Vector3(ax, ground(ax, az), az), camPos = new THREE.Vector3(cx, Math.max(ground(cx, cz), pos.y) + .7 + h * .9, cz);
+        if (World.inCave && Caves.cur) Caves.constrain(camPos, .3);
+        return { pos, camPos };
+      }
+    }
+    // nowhere clear (a cramped spot): fall back to straight ahead, camera beside the Ranger
+    const pos = new THREE.Vector3(p.x + Math.sin(Player.yaw) * 2.6, 0, p.z + Math.cos(Player.yaw) * 2.6); pos.y = ground(pos.x, pos.z);
+    const camPos = p.clone().add(_v1.set(Math.cos(Player.yaw) * .8, 1 + h * .9, -Math.sin(Player.yaw) * .8)); if (World.inCave && Caves.cur) Caves.constrain(camPos, .3);
+    return { pos, camPos };
+  },
   async run(m, to) {
     const from = SPECIES[m.sp], toSp = SPECIES[to];
     G.state = 'cine'; Player.frozen = true; $('#hud').classList.add('hidden'); $('#letterbox').classList.add('on');
-    const p = Player.pos, fwd = _v2.set(Math.sin(Player.yaw), 0, Math.cos(Player.yaw)), pos = p.clone().addScaledVector(fwd, 3.2); pos.y = World.ground(pos.x, pos.z); if (pos.y < -.5) pos.y = p.y;
     const a = buildAnimal(m.sp, { variant: m.variant, female: m.female }), b = buildAnimal(to, { variant: m.variant, female: m.female });
-    for (const g of [a, b]) { g.position.copy(pos); g.rotation.y = Player.yaw + Math.PI; R.scene.add(g); }
-    b.visible = false; const sA = modelSize(a), cam = R.camera;
-    cam.position.copy(pos).addScaledVector(fwd, 3 + sA.h * 2).add(_v1.set(1.2, 1 + sA.h, 0)); cam.lookAt(pos.clone().add(_v1.set(0, sA.h * .5, 0)));
+    const sA = modelSize(a), sB = modelSize(b), h = Math.max(sA.h, sB.h), cam = R.camera;
+    const { pos, camPos } = this.stage(h);
+    for (const g of [a, b]) { g.position.copy(pos); g.rotation.y = Math.atan2(camPos.x - pos.x, camPos.z - pos.z); R.scene.add(g); }
+    b.visible = false; cam.position.copy(camPos); cam.lookAt(pos.clone().add(_v1.set(0, h * .45, 0)));
+    // the Ranger and the companion (the very animal that is evolving) step out of shot
+    Player.model.visible = false; if (Companion.ent) Companion.ent.model.visible = false;
     Music.stop(); SND.play('evolve');
     let cancelled = false; const skip = $('#skip-hint'); skip.textContent = 'Press B / Esc or tap here to stop the evolution'; skip.classList.remove('hidden'); skip.style.pointerEvents = 'auto';
     const kd = e => { if (e.code === 'KeyB' || e.code === 'Escape') cancelled = true; }; addEventListener('keydown', kd); skip.onclick = () => { cancelled = true; };
     await Dialog.say('', `What? ${Mon.name(m)} is evolving!`, { auto: 1.4 });
     const Ua = a.userData.mat.userData.U, Ub = b.userData.mat.userData.U;
     await tween(1, k => Ua.uHit.value = k * 3);
-    let t = 0, sw = 0;
-    while (t < 5 && !cancelled) {
-      const dt = .016; await wait(dt); t += dt; const f = 1.5 + t * t * .9; sw += dt * f;
+    let t = 0, sw = 0, last = G.time;
+    while (t < 5 && !cancelled) { // the morph speeds up over 5 s of game time, whatever the frame rate
+      await wait(.016); const dt = Math.max(0, G.time - last); last = G.time; t += dt; const f = 1.5 + t * t * .9; sw += dt * f;
       const showB = Math.sin(sw * Math.PI) > 0; a.visible = !showB; b.visible = showB; Ub.uHit.value = 3;
       if (Math.random() < .3) FX.burst(pos.clone().add(_v1.set(0, sA.h * .5, 0)), 0xffffff, 2, { speed: 3, life: .8 });
     }
@@ -6712,7 +6794,7 @@ const Evolution = {
     }
     for (const g of [a, b]) { R.scene.remove(g); disposeModel(g); }
     $('#letterbox').classList.remove('on'); $('#hud').classList.remove('hidden'); G.state = 'world'; Player.frozen = false; Music.key = '';
-    Companion.refresh(); Game.save();
+    Player.model.visible = Player.mode !== 'sub'; Companion.refresh(); Game.save();
   }
 };
 
@@ -7289,6 +7371,8 @@ const UI = {
     $('#m-x').onclick = () => this.closeMenu();
     $('#m-photo').onclick = () => { this.closeMenu(); Photo.start(); };
     $('#m-camp').onclick = () => { this.closeMenu(); Camp.start(); };
+    const onTab = $('#menu .tab.on'), strip = onTab && onTab.parentElement; // on phones the tab strip scrolls: keep the open tab in view
+    if (strip && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = onTab.offsetLeft - strip.offsetLeft - (strip.clientWidth - onTab.offsetWidth) / 2;
     const body = $('#menu-body');
     try { this['tab_' + this.menuTab](body); } catch (e) { console.error(e); body.innerHTML = `<p class="muted">Something went wrong showing this tab.</p>`; }
   },
@@ -8365,7 +8449,7 @@ const Fishing = {
   },
   hook() {
     const lvl = levelAt(this.spot.x, this.spot.z);
-    this.sp = pickSpecies(this.biome, lvl, true); this.lvl = Math.max(lvl, this.sp ? this.sp.minLvl : 1);
+    this.sp = pickSpecies(this.biome, lvl, true, { fish: true }); this.lvl = Math.max(lvl, this.sp ? this.sp.minLvl : 1);
     this.diff = this.sp ? ({ C: 1, U: 1.25, R: 1.6, E: 2, L: 2.4 }[this.sp.rarity] || 1) : .8;
     this.state = 'reel'; this.prog = .35; this.zone = .5; this.zoneV = 0; this.fish = .5; this.fishV = 0; this.fishT = 0;
     $('#fish-track').style.visibility = 'visible'; $('#fish-help').textContent = Input.touch ? 'Hold anywhere to pull the green zone right · release to drift left' : 'Hold Space / E / mouse button to pull the green zone right';
@@ -8473,8 +8557,13 @@ const Camp = {
     if (G.state !== 'world') return;
     if (!G.d.bag.campkit) { UI.toast('You need a Camping Kit (sold in shops).', '⛺'); return; }
     if (World.town || World.inCave || Player.mode !== 'walk' || Player.ride) { UI.toast('Find a quiet spot in the wild, on dry land, to set up camp.', '⛺'); return; }
-    const f = _v2.set(Math.sin(Player.yaw), 0, Math.cos(Player.yaw)).clone(), c = Player.pos.clone().addScaledVector(f, 2.6); c.y = World.ground(c.x, c.z);
-    if (c.y < 0 || slopeAt(c.x, c.z) > .5) { UI.toast('The ground here is too wet or steep for a camp.', '⛺'); return; }
+    // look for a dry, fairly flat and unobstructed spot for the fire, starting straight ahead and fanning out around the Ranger
+    let f = null, c = null;
+    for (const da of [0, .6, -.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI]) {
+      const a = Player.yaw + da, ff = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), cc = Player.pos.clone().addScaledVector(ff, 2.6); cc.y = World.ground(cc.x, cc.z);
+      if (cc.y >= 0 && slopeAt(cc.x, cc.z) <= .5 && spotClear(cc.x, cc.z, 1)) { f = ff; c = cc; break; }
+    }
+    if (!c) { UI.toast('The ground here is too wet, steep or crowded for a camp.', '⛺'); return; }
     this.center.copy(c); this.active = true; G.state = 'camp'; Player.frozen = true;
     const g = this.grp = new THREE.Group(); g.position.copy(c);
     const wood = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: .9 }), stone = new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: .95 });
