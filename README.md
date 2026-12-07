@@ -48,7 +48,7 @@ Battles use the on-screen menu or the number keys. To catch an animal, aim and r
   - Poacher camps where you free caged animals.
   - The Elite Four and the Champion.
   - A rival, roaming trainers who spot you, shops, Vet Clinics and the Nursery for breeding.
-- **Side activities:** 16 side quests (rescues, reunions, habitat restoration, photo safaris, migrations), fishing, Photo Mode with filters, camping and cooking, riding and flying on companions, achievements, daily challenges and a record book.
+- **Side activities:** 16 side quests (rescues, reunions, habitat restoration, photo safaris, migrations), fishing, Photo Mode with filters, camping and cooking, riding and flying on any companion (each species has its own ride speed, from its Speed stat), achievements, daily challenges and a record book.
 - **Luck events:** Golden animals ("IT'S GOLDEN?!"), 7-7-7 jackpots, one-shot catch replays, rare-find reveals, treasure chests, a Luck meter that triggers Lucky Streaks (a rainbow road with dancing capybaras), and some absurd extras: a flamingo conga, raining fish, a giant rubber duck, a disco-ball sun, a moonwalk, and a pelican delivering a Mystery Gift. Tap or press Space to skip any of them. Turn on **Reduced Effects** for calmer versions.
 - **Accessibility:** a colour-blind palette with patterns, four text sizes, reduced motion, a one-handed touch layout, adjustable text speed and invertible camera.
 - **Saving:** the game autosaves to `localStorage` every minute and on important events. If storage is blocked, for example in private browsing, it keeps your progress in memory for the session. Use Continue, New Game or Delete Save from the title screen.

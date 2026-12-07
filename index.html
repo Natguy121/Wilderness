@@ -4987,6 +4987,12 @@ const FLY_ARCH = new Set(['songbird', 'raptor', 'parrot', 'hummer', 'owl', 'bat'
 const isWaterOnly = sp => WATER_ARCH.has(sp.model.arch) && !['crab'].includes(sp.model.arch);
 const canSwim = sp => WATER_ARCH.has(sp.model.arch) || AMPHI_ARCH.has(sp.model.arch) || sp.types.includes('Aquatic');
 const canFly = sp => FLY_ARCH.has(sp.model.arch) && !['penguin'].includes(sp.model.arch) && sp.id !== 'dodo' && sp.id !== 'chick' && sp.id !== 'hen' && !sp.id.includes('chick') && sp.id !== 'owlet' && sp.id !== 'duckling' && sp.id !== 'cygnet';
+/** How a species carries its Ranger: every animal can be ridden; its Speed stat sets how fast (m/s). */
+function rideInfo(sp) {
+  const mode = sp.ride || (canFly(sp) ? 'fly' : WATER_ARCH.has(sp.model.arch) ? 'swim' : 'ground');
+  const natural = sp.ride ? 1.15 : 1, base = clamp(6 + (sp.base.spd || 50) * .12, 7, 22) * natural;
+  return { mode, speed: base * (mode === 'fly' ? 1.3 : 1) };
+}
 /** Is this spot free of buildings, posts, trunks and big rocks (and, unless allowed, water)? */
 const _spotV = new THREE.Vector3();
 function spotClear(x, z, r, allowWater) {
@@ -5072,7 +5078,7 @@ const Player = {
     if (running) sp = 7.6 * boots;
     if (this.mode === 'swim') sp = (trav.includes('swim') ? 4.6 : 2.9) * (running ? 1.4 : 1);
     if (this.mode === 'dive') sp = (trav.includes('swim') ? 4.2 : 3.2) * (running ? 1.4 : 1);
-    if (riding) sp = this.ride.mode === 'fly' ? (running ? 26 : 16) : this.ride.mode === 'swim' ? (running ? 15 : 10) : (running ? 16 : 10.5) * clamp(Companion.ent.data.sp.base.spd / 70, .8, 1.4);
+    if (riding) sp = rideInfo(Companion.ent.data.sp).speed * (running ? 1.5 : 1);
     if (this.frozen || G.menuOpen || Dialog.open) { mv.set(0, 0); }
     const dir = CamCtl.dir(mv.x, mv.y, _v2);
     const want = _v3.copy(dir).multiplyScalar(sp);
@@ -5107,7 +5113,7 @@ const Player = {
     } else { this.pos.x = nx; this.pos.z = nz; }
     this.pos.y += this.vel.y * dt;
     // colliders, caves and world bounds
-    const rad = riding ? Math.max(.6, Companion.size.r * .7) : .38;
+    const rad = riding ? Math.max(.6, Companion.size.r * .7 * Companion.grow) : .38;
     Colliders.resolve(this.pos, rad);
     if (World.inCave) Caves.constrain(this.pos, rad);
     const lim = WORLD.half - 60; this.pos.x = clamp(this.pos.x, -lim, lim); this.pos.z = clamp(this.pos.z, -lim, lim);
@@ -5161,32 +5167,37 @@ const Companion = {
     this.ent = { model, data: { sp, variant: mon.variant, mon }, pos: new THREE.Vector3(p.x - 2, p.y, p.z - 2), yaw: Player.yaw, speed: 0 };
     model.position.copy(this.ent.pos); this.uid = mon.uid; this.sp = sp; this.size = modelSize(model);
   },
-  remove() { if (this.ent) { R.scene.remove(this.ent.model); disposeModel(this.ent.model); } this.ent = null; this.sp = null; if (Player.ride) Player.ride = null; },
-  canRide() { return this.ent && this.sp.ride; },
+  remove() { if (this.ent) { R.scene.remove(this.ent.model); disposeModel(this.ent.model); } this.ent = null; this.sp = null; this.grow = 1; if (Player.ride) Player.ride = null; },
+  canRide() { return !!this.ent; },
+  grow: 1,
   toggleRide() {
     if (!this.ent) { UI.toast('Choose a companion in the Party menu first.', '🐾'); return; }
     if (Player.ride) { this.dismount(); return; }
-    const mode = this.sp.ride; if (!mode) { UI.toast(`${this.ent.data.mon.nick || this.sp.name} is too small to ride — but it loves following you!`, '🐾'); return; }
+    const { mode, speed } = rideInfo(this.sp), name = this.ent.data.mon.nick || this.sp.name;
     if (World.inCave && mode === 'fly') { UI.toast('Not enough room to fly in here.', '🪨'); return; }
     if (mode === 'swim' && !Player.swimming && World.waterDepth(Player.pos.x, Player.pos.z) < 1) { UI.toast('Get into deep water to ride a swimmer.', '🌊'); return; }
     Player.ride = { mode }; SND.call(this.sp.id, .8); SND.play('whoosh');
-    if (mode === 'fly') { Player.vel.y = 8; UI.toast('Flying! Space to climb, Z to descend.', '🦅'); } else UI.toast(`Riding ${this.ent.data.mon.nick || this.sp.name}! Press R to hop off.`, '🐎');
+    // small animals swell to a carrying size with a puff of Beastmaster magic while ridden
+    const top = this.size.top || this.size.h; this.grow = top < 1.15 ? 1.25 / Math.max(.15, top) : 1; this.ent.model.scale.setScalar(this.grow);
+    if (this.grow > 1) FX.burst(this.ent.pos.clone().add(_v1.set(0, .6, 0)), 0xfff0a0, 16, { tex: TEX.star, up: 2, speed: 2, life: .8 });
+    const kmh = Math.round(speed * 3.6);
+    if (mode === 'fly') { Player.vel.y = 8; UI.toast(`Flying on ${name} (${kmh} km/h)! Space to climb, Z to descend.`, '🦅'); } else UI.toast(`Riding ${name}, ${kmh} km/h (Shift for ${Math.round(kmh * 1.5)})! Press R to hop off.`, '🐎');
     Game.stat('rides', 1);
   },
   dismount(auto) {
-    if (!Player.ride) return; const fly = Player.ride.mode === 'fly'; Player.ride = null;
+    if (!Player.ride) return; const fly = Player.ride.mode === 'fly'; Player.ride = null; this.grow = 1; if (this.ent) this.ent.model.scale.setScalar(1);
     if (fly) { Player.mode = 'walk'; Player.vel.y = 0; }
     if (auto) UI.toast('You hopped off.', '🐾');
   },
   /** Where the rider sits. */
-  seat() { const e = this.ent; return { pos: _v1.set(e.pos.x, e.pos.y + this.size.top * .82, e.pos.z), yaw: e.yaw }; },
+  seat() { const e = this.ent; return { pos: _v1.set(e.pos.x, e.pos.y + (this.size.top || this.size.h) * .82 * this.grow, e.pos.z), yaw: e.yaw }; },
   update(dt) {
     this.refresh(); const e = this.ent; if (!e) return;
     const m = e.model, p = Player.pos, sp = e.data.sp; let speed = 0, swim = false, fly = false;
     if (Player.ride) {
       // the mount carries the player: its position is the player's position
       e.pos.copy(p); e.yaw = Player.yaw; speed = Player.speed; fly = Player.ride.mode === 'fly'; swim = Player.swimming || Player.ride.mode === 'swim';
-      if (swim) e.pos.y = -this.size.h * .45;
+      if (swim) e.pos.y = -this.size.h * .45 * this.grow;
       if (fly) e.pos.y = p.y;
       // the rider sits on top: lift the player's reference so the camera follows the rider's head
     } else {
@@ -7407,7 +7418,7 @@ const UI = {
         <span class="muted">${esc(sp.name)} · <i>${esc(sp.latin)}</i>${m.variant ? ' · ' + VARIANT_NAME[m.variant] : ''}</span><div class="row">${sp.types.map(t => this.typeTag(t)).join('')}</div>
         <span>Lv <b>${m.lvl}</b> · HP <b>${m.hp}/${mh}</b>${m.status ? ' · ' + STATUS[m.status].i + ' ' + STATUS[m.status].name : ''}</span><div class="bar xp" style="width:200px"><i style="width:${xpPc}%"></i></div>
         <span title="Friendship">${hearts}</span></div></div>
-      <div class="row" style="flex-wrap:wrap">${where === 'party' ? `<button class="btn" data-a="comp">${G.d.companion === m.uid ? '🛑 Stop following' : '🐾 Follow me'}</button><button class="btn" data-a="lead">⬆️ Make lead</button>` : ''}
+      <div class="row" style="flex-wrap:wrap">${where === 'party' ? `<button class="btn" data-a="comp">${G.d.companion === m.uid ? '🛑 Stop following' : '🐾 Follow me'}</button><button class="btn" data-a="lead">⬆️ Make lead</button><span class="muted" style="align-self:center">🐎 Ride speed ${Math.round(rideInfo(SPECIES[m.sp]).speed * 3.6)} km/h</span>` : ''}
         <button class="btn" data-a="nick">✏️ Nickname</button><button class="btn" data-a="pet">🤚 Pet</button><button class="btn" data-a="feed">🍓 Feed</button><button class="btn" data-a="held">${m.held ? `${ITEMS[m.held].icon} Take ${esc(ITEMS[m.held].name)}` : '🎁 Give item'}</button></div>
       <div class="card"><b>Nature:</b> ${m.nature}${nat[0] ? ` (+${STAT_NAMES[nat[0]]}, −${STAT_NAMES[nat[1]]})` : ' (neutral)'} · <b>Hidden potential:</b> ${Mon.potential(m)}<br><b>Ability:</b> ${esc(sp.ability)} — <span class="muted">${esc(ABILITIES[sp.ability] || '')}</span><br><b>Evolves:</b> ${evo}</div>
       <div class="card">${stats}</div><div class="col">${moves}</div>
@@ -7542,7 +7553,7 @@ const UI = {
         <div class="muted" style="font-size:.8em">Drag to rotate</div></div>
       <div class="col">${s ? `<h2 style="margin:0">${esc(sp.name)}</h2><i class="muted">${esc(sp.latin)}</i><div class="row" style="flex-wrap:wrap">${sp.types.map(t => this.typeTag(t)).join('')}<span class="pill" style="color:${RARITY[sp.rarity].c}">${RARITY[sp.rarity].n}</span>${c ? '<span class="pill ok">Caught ×' + c + '</span>' : '<span class="pill act">Seen</span>'}${G.d.dex.photo[spId] ? '<span class="pill">📷 Photographed</span>' : ''}</div>
         <p>${esc(sp.fact)}</p>
-        <div class="card"><b>Habitats:</b> ${sp.biomes.map(b => esc(BIOMES[b].name)).join(', ')}<br><b>Active:</b> ${time} · <b>Size:</b> ~${sp.model.size} m${sp.migratory ? ' · 🦓 Migratory' : ''}${sp.ride ? ` · 🐎 Rideable (${sp.ride})` : ''}<br><b>Ability:</b> ${esc(sp.ability)} — <span class="muted">${esc(ABILITIES[sp.ability] || '')}</span><br><b>Catch rate:</b> ${sp.catchRate} · <b>Base stats:</b> ${STAT_KEYS.map(k => `${STAT_NAMES[k].slice(0, 3)} ${sp.base[k]}`).join(' · ')} (total ${sp.bst})</div>
+        <div class="card"><b>Habitats:</b> ${sp.biomes.map(b => esc(BIOMES[b].name)).join(', ')}<br><b>Active:</b> ${time} · <b>Size:</b> ~${sp.model.size} m${sp.migratory ? ' · 🦓 Migratory' : ''}${` · 🐎 Ride: ${rideInfo(sp).mode}, ${Math.round(rideInfo(sp).speed * 3.6)} km/h`}<br><b>Ability:</b> ${esc(sp.ability)} — <span class="muted">${esc(ABILITIES[sp.ability] || '')}</span><br><b>Catch rate:</b> ${sp.catchRate} · <b>Base stats:</b> ${STAT_KEYS.map(k => `${STAT_NAMES[k].slice(0, 3)} ${sp.base[k]}`).join(' · ')} (total ${sp.bst})</div>
         <div class="card"><b>Moves learned:</b> ${sp.moves.filter(id => MOVES[id]).map((id, i) => `${esc(MOVES[id].name)} <span class="muted">(Lv${sp.learn[i]})</span>`).join(', ')}</div>
         <div class="card"><b>Life cycle:</b><div class="evo-chain">${fam}</div><div class="muted" style="font-size:.85em">${evo}</div></div>
         ${legend ? `<div class="card">✨ <b>Legend:</b> ${esc(legend.hint)}</div>` : ''}` : `<h2 style="margin:0">Unknown animal</h2><p class="muted">You haven't encountered this animal yet.</p><div class="card"><b>Habitat hint:</b> ${sp.biomes.map(b => esc(BIOMES[b].name)).join(', ')} · ${time}</div>${legend ? `<div class="card">✨ ${esc(legend.hint)}</div>` : ''}`}</div></div>`,
@@ -8814,7 +8825,7 @@ function step(dt, raw) {
   if (battle) Battle.update(dt);
   else if (st === 'camp') Camp.cam(dt);
   else if (st !== 'cine') {
-    const h = Player.ride && Companion.ent ? Companion.size.top * .82 + 1.45 : Player.mode === 'sub' ? 1.2 : 1.55;
+    const h = Player.ride && Companion.ent ? Companion.size.top * .82 * Companion.grow + 1.45 : Player.mode === 'sub' ? 1.2 : 1.55;
     CamCtl.update(dt, Player.pos, h); Photo.afterCam();
   }
   World.update(dt, Player.pos, R.camera); FX.update(dt);
